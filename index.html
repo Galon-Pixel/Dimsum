@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Penjualan Dimsum</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .menu-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+        }
+
+        .menu-item.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        }
+
+        .menu-image {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .menu-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .menu-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .menu-price {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .menu-stock {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .stock-low {
+            color: #ff9800;
+            font-weight: 600;
+        }
+
+        .stock-out {
+            color: #f44336;
+            font-weight: 600;
+        }
+
+        .quantity-controls {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .qty-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-btn:hover {
+            background: #5568d3;
+        }
+
+        .qty-display {
+            font-weight: bold;
+            font-size: 1.1em;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .order-summary {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .order-item-info {
+            flex: 1;
+        }
+
+        .order-item-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .order-item-detail {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .order-item-price {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .remove-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-left: 10px;
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .total-final {
+            font-size: 1.5em;
+            font-weight: bold;
+            border-top: 2px solid rgba(255,255,255,0.3);
+            padding-top: 10px;
+            margin-top: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+
+        .stat-card p {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+
+        .transaction-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .transaction-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .transaction-detail {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        @media (max-width: 992px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🥟 Sistem Penjualan Dimsum</h1>
+            <p>Kelola penjualan dimsum dengan mudah dan cepat</p>
+        </div>
+
+        <div class="summary-stats">
+            <div class="stat-card">
+                <h3>Total Transaksi</h3>
+                <p id="totalTransaksi">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Total Penjualan</h3>
+                <p id="totalPenjualan">Rp 0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Item Terjual</h3>
+                <p id="totalItem">0</p>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <div class="card">
+                <h2>🍽️ Menu Dimsum</h2>
+                <div class="menu-grid" id="menuGrid"></div>
+            </div>
+
+            <div class="card">
+                <h2>🛒 Keranjang Pesanan</h2>
+                <div class="order-summary" id="orderSummary">
+                    <div class="empty-state">Belum ada pesanan</div>
+                </div>
+
+                <div class="total-section" id="totalSection" style="display: none;">
+                    <div class="total-row">
+                        <span>Subtotal:</span>
+                        <span id="subtotal">Rp 0</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Pajak (10%):</span>
+                        <span id="pajak">Rp 0</span>
+                    </div>
+                    <div class="total-row total-final">
+                        <span>TOTAL:</span>
+                        <span id="totalAkhir">Rp 0</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="namaPelanggan">Nama Pelanggan:</label>
+                    <input type="text" id="namaPelanggan" placeholder="Masukkan nama pelanggan">
+                </div>
+
+                <div class="form-group">
+                    <label for="metodeBayar">Metode Pembayaran:</label>
+                    <select id="metodeBayar">
+                        <option value="Tunai">Tunai</option>
+                        <option value="Transfer">Transfer</option>
+                        <option value="QRIS">QRIS</option>
+                        <option value="Kartu Debit">Kartu Debit</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-success" onclick="prosesTransaksi()">✅ Proses Transaksi</button>
+                <button class="btn btn-danger" onclick="resetKeranjang()">🗑️ Bersihkan Keranjang</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📋 Riwayat Transaksi</h2>
+            <div class="transaction-list" id="transactionList">
+                <div class="empty-state">Belum ada transaksi</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let menuDimsum = {
+            'Dimsum Mentai Isi 2': { harga: 8000, stok: 50, icon: '🥟', isi: 2 },
+            'Dimsum Mentai Isi 3': { harga: 10000, stok: 50, icon: '🥟', isi: 3 },
+            'Dimsum Mentai Isi 4': { harga: 15000, stok: 50, icon: '🥟', isi: 4 },
+            'Dimsum Mentai Isi 6': { harga: 20000, stok: 50, icon: '🥟', isi: 6 }
+        };
+
+        let keranjang = {};
+        let riwayatTransaksi = [];
+
+        function initMenu() {
+            const menuGrid = document.getElementById('menuGrid');
+            menuGrid.innerHTML = '';
+
+            for (let nama in menuDimsum) {
+                const item = menuDimsum[nama];
+                const qty = keranjang[nama] || 0;
+                
+                let stockClass = '';
+                let stockText = `Stok: ${item.stok}`;
+                let disabled = '';
+
+                if (item.stok === 0) {
+                    stockClass = 'stock-out';
+                    stockText = 'HABIS';
+                    disabled = 'disabled';
+                } else if (item.stok <= 10) {
+                    stockClass = 'stock-low';
+                    stockText = `Stok: ${item.stok} (Menipis)`;
+                }
+
+                menuGrid.innerHTML += `
+                    <div class="menu-item ${qty > 0 ? 'selected' : ''}" onclick="${disabled ? '' : `toggleMenu('${nama}')`}">
+                        <img src="dimhim.jpg" alt="Dimsum Mentai" class="menu-image">
+                        <div class="menu-name">${nama}</div>
+                        <div class="menu-price">Rp ${item.harga.toLocaleString('id-ID')}</div>
+                        <div class="menu-stock ${stockClass}">${stockText}</div>
+                        ${qty > 0 ? `
+                            <div class="quantity-controls" onclick="event.stopPropagation()">
+                                <button class="qty-btn" onclick="kurangiQty('${nama}')">-</button>
+                                <div class="qty-display">${qty}</div>
+                                <button class="qty-btn" onclick="tambahQty('${nama}')">+</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        function toggleMenu(nama) {
+            if (menuDimsum[nama].stok === 0) return;
+            
+            if (!keranjang[nama]) {
+                keranjang[nama] = 1;
+            }
+            updateKeranjang();
+        }
+
+        function tambahQty(nama) {
+            if (keranjang[nama] < menuDimsum[nama].stok) {
+                keranjang[nama]++;
+                updateKeranjang();
+            } else {
+                alert('Stok tidak mencukupi!');
+            }
+        }
+
+        function kurangiQty(nama) {
+            if (keranjang[nama] > 1) {
+                keranjang[nama]--;
+            } else {
+                delete keranjang[nama];
+            }
+            updateKeranjang();
+        }
+
+        function hapusItem(nama) {
+            delete keranjang[nama];
+            updateKeranjang();
+        }
+
+        function updateKeranjang() {
+            const orderSummary = document.getElementById('orderSummary');
+            const totalSection = document.getElementById('totalSection');
+            
+            if (Object.keys(keranjang).length === 0) {
+                orderSummary.innerHTML = '<div class="empty-state">Belum ada pesanan</div>';
+                totalSection.style.display = 'none';
+                initMenu();
+                return;
+            }
+
+            let html = '';
+            let subtotal = 0;
+
+            for (let nama in keranjang) {
+                const qty = keranjang[nama];
+                const harga = menuDimsum[nama].harga;
+                const total = qty * harga;
+                subtotal += total;
+
+                html += `
+                    <div class="order-item">
+                        <div class="order-item-info">
+                            <div class="order-item-name">${nama}</div>
+                            <div class="order-item-detail">${qty} x Rp ${harga.toLocaleString('id-ID')}</div>
+                            <div class="order-item-price">Rp ${total.toLocaleString('id-ID')}</div>
+                        </div>
+                        <button class="remove-btn" onclick="hapusItem('${nama}')">×</button>
+                    </div>
+                `;
+            }
+
+            orderSummary.innerHTML = html;
+            
+            const pajak = subtotal * 0.1;
+            const totalAkhir = subtotal + pajak;
+
+            document.getElementById('subtotal').textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+            document.getElementById('pajak').textContent = 'Rp ' + pajak.toLocaleString('id-ID');
+            document.getElementById('totalAkhir').textContent = 'Rp ' + totalAkhir.toLocaleString('id-ID');
+            
+            totalSection.style.display = 'block';
+            initMenu();
+        }
+
+        function prosesTransaksi() {
+            if (Object.keys(keranjang).length === 0) {
+                alert('Keranjang masih kosong!');
+                return;
+            }
+
+            const namaPelanggan = document.getElementById('namaPelanggan').value;
+            if (!namaPelanggan) {
+                alert('Masukkan nama pelanggan!');
+                return;
+            }
+
+            const metodeBayar = document.getElementById('metodeBayar').value;
+            
+            // Hitung total
+            let subtotal = 0;
+            let items = [];
+            
+            for (let nama in keranjang) {
+                const qty = keranjang[nama];
+                const harga = menuDimsum[nama].harga;
+                subtotal += qty * harga;
+                
+                // Kurangi stok
+                menuDimsum[nama].stok -= qty;
+                
+                items.push({
+                    nama: nama,
+                    qty: qty,
+                    harga: harga,
+                    subtotal: qty * harga
+                });
+            }
+
+            const pajak = subtotal * 0.1;
+            const total = subtotal + pajak;
+
+            // Simpan transaksi
+            const transaksi = {
+                id: Date.now(),
+                pelanggan: namaPelanggan,
+                items: items,
+                subtotal: subtotal,
+                pajak: pajak,
+                total: total,
+                metodeBayar: metodeBayar,
+                tanggal: new Date().toLocaleString('id-ID')
+            };
+
+            riwayatTransaksi.unshift(transaksi);
+            
+            // Reset
+            keranjang = {};
+            document.getElementById('namaPelanggan').value = '';
+            
+            updateKeranjang();
+            updateStatistik();
+            tampilkanRiwayat();
+            
+            alert(`Transaksi berhasil! Total: Rp ${total.toLocaleString('id-ID')}`);
+        }
+
+        function resetKeranjang() {
+            if (Object.keys(keranjang).length === 0) return;
+            
+            if (confirm('Yakin ingin mengosongkan keranjang?')) {
+                keranjang = {};
+                updateKeranjang();
+            }
+        }
+
+        function updateStatistik() {
+            document.getElementById('totalTransaksi').textContent = riwayatTransaksi.length;
+            
+            let totalPenjualan = 0;
+            let totalItem = 0;
+            
+            riwayatTransaksi.forEach(t => {
+                totalPenjualan += t.total;
+                t.items.forEach(item => totalItem += item.qty);
+            });
+
+            document.getElementById('totalPenjualan').textContent = 'Rp ' + totalPenjualan.toLocaleString('id-ID');
+            document.getElementById('totalItem').textContent = totalItem;
+        }
+
+        function tampilkanRiwayat() {
+            const list = document.getElementById('transactionList');
+            
+            if (riwayatTransaksi.length === 0) {
+                list.innerHTML = '<div class="empty-state">Belum ada transaksi</div>';
+                return;
+            }
+
+            let html = '';
+            riwayatTransaksi.forEach(t => {
+                html += `
+                    <div class="transaction-item">
+                        <div class="transaction-header">
+                            <strong>${t.pelanggan}</strong>
+                            <span style="color: #667eea; font-weight: bold;">Rp ${t.total.toLocaleString('id-ID')}</span>
+                        </div>
+                        <div class="transaction-detail">
+                            <div>📅 ${t.tanggal}</div>
+                            <div>💳 ${t.metodeBayar}</div>
+                            <div>📦 ${t.items.map(item => `${item.nama} (${item.qty})`).join(', ')}</div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            list.innerHTML = html;
+        }
+
+        // Inisialisasi
+        initMenu();
+        updateStatistik();
+        tampilkanRiwayat();
+    </script>
+</body>
+</html>
